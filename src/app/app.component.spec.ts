@@ -8,22 +8,11 @@ describe('AppComponent', () => {
     declarations: [AppComponent]
   }));
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
-  it(`should have as title 'stocksmart'`, () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    expect(app.title).toEqual('stocksmart');
-  });
-
-  it('should render title', () => {
+  it('renders the contact management heading and route outlet', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.content span')?.textContent).toContain('stocksmart app is running!');
+    const view = fixture.nativeElement as HTMLElement;
+    expect(view.querySelector('h1')?.textContent).toContain('Person Management System');
+    expect(view.querySelector('router-outlet')).not.toBeNull();
   });
 });
