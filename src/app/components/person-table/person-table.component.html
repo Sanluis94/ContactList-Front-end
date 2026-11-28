@@ -22,7 +22,7 @@
         <td>{{ person.zipCode }}</td>
         <td>{{ person.state }}</td>
         <td>{{ person.active ? 'Sim' : 'Não' }}</td>
-        <td>{{ person.contacts.join(', ') }}</td>
+        <td>{{ contactValues(person) }}</td>
         <td>
           <button class="edit-button" (click)="editPerson(person.id)">Editar</button>
           <button class="delete-button" (click)="deletePerson(person.id)">Excluir</button>

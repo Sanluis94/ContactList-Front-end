@@ -1,9 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Person } from '../models/person';
-import { catchError, tap } from 'rxjs/operators';
-import { throwError } from 'rxjs';
+import { Person, PersonInput } from '../models/person';
 
 @Injectable({
   providedIn: 'root'
@@ -21,24 +19,15 @@ export class PersonService {
     return this.http.get<Person>(`${this.apiUrl}/${id}`);
   }
 
-  createPerson(person: Person): Observable<Person> {
+  createPerson(person: PersonInput): Observable<Person> {
     return this.http.post<Person>(this.apiUrl, person);
   }
 
-  updatePerson(id: number, person: Person): Observable<Person> {
-    return this.http.put<Person>(`${this.apiUrl}/${id}`, person).pipe(
-      tap(response => {
-        console.log('Resposta do PUT:', response); 
-      }),
-      catchError(error => {
-        console.error('Erro ao atualizar pessoa:', error);
-        return throwError(error); 
-      })
-    );
+  updatePerson(id: number, person: PersonInput): Observable<string> {
+    return this.http.put(`${this.apiUrl}/${id}`, person, { responseType: 'text' });
   }
-  
 
-  deletePerson(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  deletePerson(id: number): Observable<string> {
+    return this.http.delete(`${this.apiUrl}/${id}`, { responseType: 'text' });
   }
 }

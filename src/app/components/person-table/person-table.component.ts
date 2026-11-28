@@ -28,6 +28,10 @@ export class PersonTableComponent implements OnInit {
     );
   }
 
+  contactValues(person: Person): string {
+    return person.contacts?.map(contact => contact.contact).join(', ') || 'Nenhum';
+  }
+
   editPerson(id: number): void {
     this.router.navigate(['/person-form', id]); 
   }

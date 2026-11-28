@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PersonService } from '../../services/person.service';
-import { Person } from '../../models/person';
+import { PersonInput } from '../../models/person';
 import { HttpClient } from '@angular/common/http';
 
 @Component({
@@ -51,7 +51,7 @@ export class PersonFormComponent implements OnInit {
       return;
     }
   
-    const person: Person = this.personForm.value;
+    const person: PersonInput = this.personForm.value;
     console.log('Enviando para a API:', JSON.stringify(person, null, 2));
   
     const confirmation = window.confirm('Tem certeza que deseja atualizar esta pessoa?');
