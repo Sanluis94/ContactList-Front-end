@@ -6,6 +6,14 @@ import { PersonInput } from '../../models/person';
 import { finalize } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 
+interface ViaCepResult {
+  erro?: boolean;
+  logradouro: string;
+  bairro: string;
+  localidade: string;
+  uf: string;
+}
+
 @Component({
   selector: 'app-person-form',
   templateUrl: './person-form.component.html',
@@ -19,6 +27,8 @@ export class PersonFormComponent implements OnInit {
   saving = false;
   loadFailed = false;
   errorMessage = '';
+  addressMessage = '';
+  private lookupSequence = 0;
 
   constructor(
     private fb: FormBuilder,
@@ -36,7 +46,7 @@ export class PersonFormComponent implements OnInit {
       name: ['', Validators.required],
       phone: ['', [Validators.required, Validators.pattern('^[0-9]{10,11}$')]],
       state: ['', Validators.required],
-      zipCode: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(8)]],
+      zipCode: ['', [Validators.required, Validators.pattern(/^\d{5}-?\d{3}$/)]],
     });
   }
 
@@ -64,7 +74,7 @@ export class PersonFormComponent implements OnInit {
       return;
     }
 
-    const person: PersonInput = this.personForm.value;
+    const person: PersonInput = { ...this.personForm.value, zipCode: this.personForm.value.zipCode.replace(/-/g, '') };
     const request = this.personId
       ? this.personService.updatePerson(this.personId, person)
       : this.personService.createPerson(person);
@@ -78,18 +88,31 @@ export class PersonFormComponent implements OnInit {
   }
 
   fetchAddress(): void {
-    const zipCode = this.personForm.get('zipCode')?.value;
-    if (zipCode.length === 8) {
-      this.http.get<any>(`https://viacep.com.br/ws/${zipCode}/json/`).subscribe(data => {
-        if (!data.erro) {
-          this.personForm.patchValue({
-            address: `${data.logradouro}, ${data.bairro}`,
-            city: data.localidade,
-            state: data.uf
-          });
+    const control = this.personForm.get('zipCode');
+    const zipCode = String(control?.value ?? '').replace(/-/g, '');
+    const sequence = ++this.lookupSequence;
+    this.addressMessage = '';
+    if (!/^\d{8}$/.test(zipCode) || control?.invalid) return;
+
+    const stillCurrent = () => sequence === this.lookupSequence &&
+      String(control?.value ?? '').replace(/-/g, '') === zipCode;
+    this.http.get<ViaCepResult>(`https://viacep.com.br/ws/${zipCode}/json/`).subscribe({
+      next: data => {
+        if (!stillCurrent()) return;
+        if (data.erro) {
+          this.addressMessage = 'ZIP code not found. You can enter the address manually.';
+          return;
         }
-      });
-    }
+        this.personForm.patchValue({
+          address: [data.logradouro, data.bairro].filter(Boolean).join(', ') || this.personForm.value.address,
+          city: data.localidade,
+          state: data.uf
+        });
+      },
+      error: () => {
+        if (stillCurrent()) this.addressMessage = 'Address lookup unavailable. Enter the address manually.';
+      }
+    });
   }
 
   onCancel(): void {

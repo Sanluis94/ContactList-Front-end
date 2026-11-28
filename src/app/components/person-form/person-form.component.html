@@ -40,7 +40,11 @@
 
     <div class="form-group">
       <label for="zipCode">zipCode</label>
-      <input id="zipCode" formControlName="zipCode" type="text" (blur)="fetchAddress()" required />
+      <input id="zipCode" formControlName="zipCode" type="text" inputmode="numeric" autocomplete="postal-code" aria-describedby="zip-feedback" (blur)="fetchAddress()" required />
+      <div id="zip-feedback" aria-live="polite">
+        <span *ngIf="personForm.get('zipCode')?.invalid && personForm.get('zipCode')?.touched">Use an eight-digit ZIP code.</span>
+        <span *ngIf="addressMessage">{{ addressMessage }}</span>
+      </div>
     </div>
     
     <div class="form-group">
