@@ -6,7 +6,7 @@ import { PersonService } from './person.service';
 describe('PersonService write contract', () => {
   let api: PersonService;
   let http: HttpTestingController;
-  const endpoint = 'http://localhost:8080/api/people';
+  const endpoint = '/api/people';
   const person: PersonInput = {
     name: 'Test Person', email: 'test@example.com', phone: '11999999999',
     address: 'Test Street', zipCode: '01001000', city: 'Sao Paulo',

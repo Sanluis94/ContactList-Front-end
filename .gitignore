@@ -1,0 +1,7 @@
+# Dependencies and local build output
+/node_modules/
+/.angular/
+/dist/
+/coverage/
+*.log
+.env

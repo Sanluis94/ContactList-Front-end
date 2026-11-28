@@ -1,27 +1,21 @@
-# ContactList
+# ContactList Web
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 16.2.16.
+An Angular interface for managing people and contact methods. Create and edit records, look up Brazilian postal codes, and search the directory by name, email, phone or city.
 
-## Development server
+## Run the full local demo
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+1. Start the [ContactList Spring Boot API](https://github.com/Sanluis94/ContactList) on port 8080.
+2. Use Node 18 and install locked dependencies with `npm ci`.
+3. Run `npm start` and open `http://localhost:4200`.
 
-## Code scaffolding
+The browser uses same-origin `/api` requests. Angular's development proxy forwards them to `http://localhost:8080`; set `CONTACTLIST_API_TARGET` before starting Angular to target a different local API port. CEP lookup requests go to ViaCEP and send only the entered postal code. If ViaCEP is unavailable, enter the address manually.
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+Use fictitious records only: the demo API is unauthenticated. The API defaults to in-memory storage; use its documented `local` profile if you need demo records to survive a restart.
 
-## Build
+## Verify
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+- `npm test -- --watch=false --browsers ChromeHeadless` runs the component and HTTP contract tests.
+- `npm run build -- --configuration development` runs the Angular compiler and bundles the application.
+- With both apps started, run `python scripts/smoke.py http://localhost:4200` from the API repository root to test the running proxy and create/read/update/list/delete calls.
 
-## Running unit tests
-
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-## Running end-to-end tests
-
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+A hosted build needs a same-origin reverse proxy for `/api` and a fallback to `index.html` for client-side routes. The Angular development proxy is not part of the built client. Do not expose the unauthenticated demo to the public Internet.
