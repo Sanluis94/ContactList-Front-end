@@ -1,7 +1,11 @@
 <div class="container">
   <h2>Lista de Pessoas</h2>
   <button class="add-button" (click)="addPerson()">Adicionar Pessoa</button>
-  <table class="styled-table">
+  <p *ngIf="loading" role="status">Loading people...</p>
+  <p *ngIf="loadError" role="alert">Could not load people. <button type="button" (click)="loadPeople()">Retry</button></p>
+  <p *ngIf="deleteError" role="alert">Could not delete the person. Please try again.</p>
+  <p *ngIf="!loading && !loadError && !people.length">No contacts yet. Add a person to get started.</p>
+  <table class="styled-table" *ngIf="people.length">
     <thead>
       <tr>
         <th>ID</th>
@@ -25,7 +29,7 @@
         <td>{{ contactValues(person) }}</td>
         <td>
           <button class="edit-button" (click)="editPerson(person.id)">Editar</button>
-          <button class="delete-button" (click)="deletePerson(person.id)">Excluir</button>
+          <button class="delete-button" [disabled]="deleting.has(person.id)" (click)="deletePerson(person.id)">Excluir</button>
         </td>
       </tr>
     </tbody>
