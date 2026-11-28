@@ -5,7 +5,22 @@
   <p *ngIf="loadError" role="alert">Could not load people. <button type="button" (click)="loadPeople()">Retry</button></p>
   <p *ngIf="deleteError" role="alert">Could not delete the person. Please try again.</p>
   <p *ngIf="!loading && !loadError && !people.length">No contacts yet. Add a person to get started.</p>
-  <table class="styled-table" *ngIf="people.length">
+  <div class="directory-filters" *ngIf="people.length">
+    <label for="directory-search">Search contacts</label>
+    <input id="directory-search" type="search" #search (input)="query = search.value"
+      placeholder="Name, email, phone or city" autocomplete="off" />
+    <label for="directory-status">Status</label>
+    <select id="directory-status" #statusFilter
+      (change)="status = $any(statusFilter.value)">
+      <option value="all">All</option>
+      <option value="active">Active</option>
+      <option value="inactive">Inactive</option>
+    </select>
+  </div>
+  <p *ngIf="people.length && !visiblePeople.length" role="status">No contacts match these filters.</p>
+  <div class="table-scroll" *ngIf="visiblePeople.length">
+  <table class="styled-table">
+    <caption class="contact-caption">Contact directory</caption>
     <thead>
       <tr>
         <th>ID</th>
@@ -19,7 +34,7 @@
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let person of people">
+      <tr *ngFor="let person of visiblePeople; trackBy: trackById">
         <td>{{ person.id }}</td>
         <td>{{ person.name }}</td>
         <td>{{ person.address }}</td>
@@ -34,4 +49,5 @@
       </tr>
     </tbody>
   </table>
+  </div>
 </div>

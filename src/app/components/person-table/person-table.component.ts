@@ -11,6 +11,8 @@ import { Person } from '../../models/person';
 })
 export class PersonTableComponent implements OnInit { 
   people: Person[] = [];
+  query = '';
+  status: 'all' | 'active' | 'inactive' = 'all';
   loading = false;
   loadError = false;
   deleteError = false;
@@ -30,6 +32,26 @@ export class PersonTableComponent implements OnInit {
       next: people => this.people = people,
       error: () => this.loadError = true
     });
+  }
+
+  get visiblePeople(): Person[] {
+    const terms = this.normalize(this.query).split(/\s+/).filter(Boolean);
+    return this.people.filter(person => {
+      if (this.status === 'active' && !person.active) return false;
+      if (this.status === 'inactive' && person.active) return false;
+      const haystack = this.normalize([
+        person.name, person.email, person.phone, person.city, person.state
+      ].filter(Boolean).join(' '));
+      return terms.every(term => haystack.includes(term));
+    });
+  }
+
+  trackById(_index: number, person: Person): number {
+    return person.id;
+  }
+
+  private normalize(value: string): string {
+    return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').trim();
   }
 
   contactValues(person: Person): string {

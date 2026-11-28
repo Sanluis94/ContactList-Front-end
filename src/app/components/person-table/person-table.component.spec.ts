@@ -35,4 +35,25 @@ describe('PersonTableComponent', () => {
     expect(view.textContent).toContain('No contacts yet');
     expect(view.querySelector('[role="alert"]')).toBeNull();
   });
+
+  it('combines an accent-insensitive search with the active status filter', () => {
+    const base = {
+      address: '', zipCode: '', phone: '11999999999', email: 'test@example.com',
+      state: 'SP', contactType: 1, contacts: [], city: 'Sorocaba'
+    };
+    response.next([
+      { ...base, id: 1, name: 'Jo\u00e3o', active: true },
+      { ...base, id: 2, name: 'Joana', active: false }
+    ]);
+    response.complete();
+    fixture.componentInstance.query = 'JOAO sorocaba';
+    fixture.componentInstance.status = 'active';
+    fixture.detectChanges();
+    const view = fixture.nativeElement as HTMLElement;
+    expect(view.querySelectorAll('tbody tr').length).toBe(1);
+    expect(view.querySelector('tbody')?.textContent).toContain('Jo\u00e3o');
+    fixture.componentInstance.status = 'inactive';
+    fixture.detectChanges();
+    expect(view.querySelector('[role="status"]')?.textContent).toContain('No contacts match');
+  });
 });

@@ -101,3 +101,27 @@ button {
     font-size: 12px;
   }
 }
+
+.directory-filters {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+}
+
+.directory-filters input, .directory-filters select {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: .45rem .65rem;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.contact-caption {
+  text-align: left;
+  padding-block: .35rem;
+  font-weight: 600;
+}
