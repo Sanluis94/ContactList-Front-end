@@ -1,6 +1,8 @@
 <div class="container">
   <h2>{{ isEditing ? 'Edit Person' : 'Add Person' }}</h2>
   
+  <p *ngIf="loading" role="status">Loading person...</p>
+  <p *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
   <form [formGroup]="personForm" (ngSubmit)="onSubmit()">
     <div class="form-group">
       <label for="name">Name</label>
@@ -57,10 +59,10 @@
     </div>
     
     <div class="button-group">
-      <button type="submit" class="save-btn" [disabled]="personForm.invalid">
-        {{ isEditing ? 'Update' : 'Save' }}
+      <button type="submit" class="save-btn" [disabled]="loading || saving || loadFailed">
+        {{ saving ? 'Saving...' : (isEditing ? 'Update' : 'Save') }}
       </button>      
-      <button type="button" class="cancel-btn" (click)="onCancel()">Cancel</button>
+      <button type="button" class="cancel-btn" [disabled]="saving" (click)="onCancel()">Cancel</button>
     </div>
   </form>
 </div>
