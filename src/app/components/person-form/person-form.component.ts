@@ -3,7 +3,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PersonService } from '../../services/person.service';
 import { PersonInput } from '../../models/person';
-import { finalize } from 'rxjs';
+import { finalize, Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 
 interface ViaCepResult {
@@ -75,7 +75,7 @@ export class PersonFormComponent implements OnInit {
     }
 
     const person: PersonInput = { ...this.personForm.value, zipCode: this.personForm.value.zipCode.replace(/-/g, '') };
-    const request = this.personId
+    const request: Observable<unknown> = this.personId
       ? this.personService.updatePerson(this.personId, person)
       : this.personService.createPerson(person);
 

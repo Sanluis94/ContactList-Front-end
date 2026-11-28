@@ -14,7 +14,7 @@ export class PersonTableComponent implements OnInit {
   loading = false;
   loadError = false;
   deleteError = false;
-  deleting = new Set<number>(); 
+  deleting = new Set<number>();
 
   constructor(private personService: PersonService, private router: Router) {}
 
